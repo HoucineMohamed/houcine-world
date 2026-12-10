@@ -18,7 +18,9 @@ as #60 (no critical path touched). Two rows below changed as a direct result; se
 commit messages (32d3074, 6345f63) for the full list of what changed. This program's own tracking
 below is otherwise unchanged by that session and remains this program's to maintain.
 
-## Knowledge Studio (30 October, branch `claude/dazzling-ramanujan-exif87`): in review
+Source merges and production rollout are tracked separately. See [issue #75](https://github.com/HoucineMohamed/houcine-world/issues/75) for the deployment status of the Studio and Concierge.
+
+## Knowledge Studio (30 October, branch `claude/dazzling-ramanujan-exif87`): merged in [#70](https://github.com/HoucineMohamed/houcine-world/pull/70)
 
 The owner's visual editor for the knowledge brain at `/workspace/knowledge` (super admins only, enforced by the new
 `knowledge-studio` Edge Function): overview, notes explorer and Markdown editor, Teach the AI, graph, AI playground
@@ -28,13 +30,13 @@ migration `20261030090000_knowledge_studio.sql` (4 tables, RLS, no policy), secr
 creates it), outbound host api.github.com (from the Studio function only), `knowledge-studio` in the deploy list. Also
 fixes a role-loading race in `useMemberships` that sent super admins to "denied" when opening an owner page directly.
 
-## Knowledge brain and the AI concierge (29 October, branch `claude/dazzling-ramanujan-exif87`): in review
+## Knowledge brain and the AI concierge (29 October, branch `claude/dazzling-ramanujan-exif87`): merged in [#68](https://github.com/HoucineMohamed/houcine-world/pull/68)
 
 The La Rosa View Concierge now runs a real pipeline (interpret with a small model, retrieve from the new knowledge
 brain `houcine-world-brain/`, answer with a streamed model reply) instead of one prompt holding every fact. Details,
 limits and the update workflow: `docs/knowledge-brain.md`; owner steps and costs: `docs/concierge-setup.md`. Touches
 critical paths (`supabase/**`, `.github/workflows/supabase-deploy.yml`, which now deploys `concierge` on every merge,
-and `scripts/ci/**`), so it waits for the owner. One new optional secret, `CONCIERGE_INTERPRETER_MODEL`; no new
+and `scripts/ci/**`). One new optional secret, `CONCIERGE_INTERPRETER_MODEL`; no new
 dependency or host (it uses api.anthropic.com, as before). Owner action: set `ANTHROPIC_API_KEY` if not done, set a
 spend limit in the Anthropic console, then run the live evaluation once (`scripts/brain/eval-live.mjs`).
 
