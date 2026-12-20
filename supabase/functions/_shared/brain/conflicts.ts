@@ -28,7 +28,7 @@ const MIN_TERMS = 12;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // A phone number: "+" or a digit, then at least 8 digits with spaces, dots or dashes between.
 const PHONE = /(?<![\w/])\+?\d(?:[ .-]?\d){8,}(?![\w/])/g;
-// Compared by the last 9 digits, so "+33 0746503304", "+33746503304" and "07 46 50 33 04" are the same number.
+// Compared by the last 9 digits, so "+33 0758469936", "+33758469936" and "07 58 46 99 36" are the same number.
 const digits = (s: string) => s.replace(/\D/g, "").slice(-9);
 
 export const findConflicts = (index: BrainIndex): ConflictFinding[] => {

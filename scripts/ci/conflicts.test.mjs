@@ -39,11 +39,11 @@ test("a section copied into another note is reported once, with both places", ()
 });
 
 test("an email or phone number no contact note lists is reported; the same number in another format is not", () => {
-  const found = findConflicts(adminIndex(edit("brands/la-rosa-view/identity-and-brand.md", (t) => `${t}\n\n## Reach us\nWrite to bookings@larosaview.example or call +33 6 11 22 33 44. The general line is +33746503304.\n`)));
+  const found = findConflicts(adminIndex(edit("brands/la-rosa-view/identity-and-brand.md", (t) => `${t}\n\n## Reach us\nWrite to bookings@larosaview.example or call +33 6 11 22 33 44. The general line is +33758469936.\n`)));
   const mismatch = found.filter((f) => f.kind === "contact_mismatch");
   assert.equal(mismatch.length, 1);
   assert.deepEqual(mismatch[0].notes, ["lrv-identity"]);
   assert.match(mismatch[0].detail, /bookings@larosaview\.example/);
   assert.match(mismatch[0].detail, /\+33 6 11 22 33 44/);
-  assert.ok(!mismatch[0].detail.includes("+33746503304"), "the listed number, written without spaces, is known");
+  assert.ok(!mismatch[0].detail.includes("+33758469936"), "the listed number, written without spaces, is known");
 });

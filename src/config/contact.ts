@@ -14,8 +14,8 @@ export type ServiceEmailKey = keyof typeof SERVICE_EMAILS;
 
 // The public phone number for Mohamed Houcine. Keep the display format exactly as given;
 // the dialable form (no spaces, no leading 0 after the country code) goes in the tel: link.
-export const CONTACT_PHONE_DISPLAY = "+33 0746503304";
-export const CONTACT_PHONE_TEL = "+33746503304";
+export const CONTACT_PHONE_DISPLAY = "+33 0758469936";
+export const CONTACT_PHONE_TEL = "+33758469936";
 
 export const PAYMENT_CURRENCIES = "EUR and USD";
 export const PAYMENT_METHODS = "Revolut and Société Générale";

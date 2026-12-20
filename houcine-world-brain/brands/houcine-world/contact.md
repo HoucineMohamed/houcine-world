@@ -8,16 +8,16 @@ status: verified
 aliases: [Houcine.world contact, general contact, contact page]
 tags: [contact, email, phone]
 sources: [site-contact]
-updated: 2026-10-29
+updated: 2026-12-20
 fact_email: contact@houcine.world
-fact_phone: +33 0746503304
+fact_phone: +33 0758469936
 ---
 
 # Contacting Houcine.world
 
 ## General contact
 The contact page, `/contact`, lists the ways to reach Houcine.world: the general email contact@houcine.world and the
-phone number +33 0746503304, plus one email per vertical.
+phone number +33 0758469936, plus one email per vertical.
 
 ## Brand emails
 - La Rosa View: larosaview@houcine.world ([[Contacting La Rosa View]])

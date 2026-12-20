@@ -2,7 +2,7 @@
 
 > [!info] Generated from the notes by `scripts/brain/build.mjs` and by every Knowledge Studio publication. Do not edit:
 > it is rewritten each time. Charts are Mermaid diagrams, which Obsidian and GitHub draw without any plugin.
-> AI index fingerprint `cf797ad84357a0f6`.
+> AI index fingerprint `0093e73aa9b6af60`.
 
 ## At a glance
 

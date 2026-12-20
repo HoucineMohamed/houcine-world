@@ -3,7 +3,7 @@
 import type { BrainIndex } from "./types.ts";
 
 export const BRAIN_INDEX: BrainIndex = {
- "fingerprint": "cf797ad84357a0f6",
+ "fingerprint": "0093e73aa9b6af60",
  "notes": [
   {
    "id": "brain-index",
@@ -86,7 +86,7 @@ export const BRAIN_INDEX: BrainIndex = {
    "brand": "houcine-world",
    "type": "contact",
    "status": "verified",
-   "updated": "2026-10-29",
+   "updated": "2026-12-20",
    "sources": [
     "site-contact"
    ],
@@ -105,7 +105,7 @@ export const BRAIN_INDEX: BrainIndex = {
    ],
    "facts": {
     "email": "contact@houcine.world",
-    "phone": "+33 0746503304"
+    "phone": "+33 0758469936"
    },
    "names": [
     "contacting houcine world",
@@ -1092,7 +1092,7 @@ export const BRAIN_INDEX: BrainIndex = {
    "note": "hw-contact",
    "heading": "General contact",
    "status": "verified",
-   "text": "The contact page, `/contact`, lists the ways to reach Houcine.world: the general email contact@houcine.world and the\nphone number +33 0746503304, plus one email per vertical.",
+   "text": "The contact page, `/contact`, lists the ways to reach Houcine.world: the general email contact@houcine.world and the\nphone number +33 0758469936, plus one email per vertical.",
    "body": {
     "33": 1,
     "contact": 3,
@@ -1106,7 +1106,7 @@ export const BRAIN_INDEX: BrainIndex = {
     "email": 2,
     "phon": 1,
     "numb": 1,
-    "0746503304": 1,
+    "0758469936": 1,
     "one": 1,
     "per": 1,
     "vertical": 1
@@ -3752,7 +3752,7 @@ export const BRAIN_INDEX: BrainIndex = {
   "30": 2,
   "33": 1,
   "50": 1,
-  "0746503304": 1,
+  "0758469936": 1,
   "24h": 1,
   "abov": 1,
   "accept": 3,
