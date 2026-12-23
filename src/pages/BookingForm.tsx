@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Send, Sparkles, Loader2 } from "lucide-react";
+import { Send, Sparkles, Loader2, CheckCircle2 } from "lucide-react";
 import logoH from "@/assets/logo-h.png";
 import laRosaLogo from "@/assets/images/larosaview-logo.png";
 import { Link } from "react-router-dom";
@@ -18,6 +18,13 @@ import { useFormSubmission } from "@/hooks/useFormSubmission";
 const BookingForm = () => {
   const formAnimation = useScrollAnimation();
   const { submitForm, isSubmitting } = useFormSubmission();
+  const [sent, setSent] = useState(false);
+  const confirmationRef = useRef<HTMLDivElement>(null);
+
+  // Move focus to the confirmation so screen readers announce it and keyboard users are not left on a removed button.
+  useEffect(() => {
+    if (sent) confirmationRef.current?.focus();
+  }, [sent]);
   
   const [formData, setFormData] = useState({
     name: "",
@@ -49,9 +56,10 @@ const BookingForm = () => {
         eventDate: formData.date,
         eventLocation: formData.location,
       },
-    });
+    }, { quiet: true });
 
     if (success) {
+      setSent(true);
       setFormData({
         name: "",
         email: "",
@@ -173,6 +181,20 @@ const BookingForm = () => {
                 </h1>
                 <p className="text-muted-foreground mb-8">Tell us about your event</p>
 
+                {sent ? (
+                  <div
+                    ref={confirmationRef}
+                    tabIndex={-1}
+                    role="status"
+                    className="flex flex-col items-center text-center gap-4 py-10 outline-none"
+                  >
+                    <CheckCircle2 className="w-14 h-14 text-rose-400" aria-hidden="true" />
+                    <p className="text-2xl font-semibold">Thank you! We'll review and respond within 24h</p>
+                    <Button type="button" variant="outline" onClick={() => setSent(false)}>
+                      Send another request
+                    </Button>
+                  </div>
+                ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
@@ -293,6 +315,7 @@ const BookingForm = () => {
                     )}
                   </Button>
                 </form>
+                )}
               </CardContent>
             </Card>
           </div>

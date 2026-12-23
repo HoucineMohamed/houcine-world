@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const modulePath = process.env.SEND_NOTIFICATION_CORE_PATH ?? join(here, "../../supabase/functions/send-notification/core.ts");
 const core = await import(pathToFileURL(modulePath).href);
-const { checkSubmission, checkSubscription, escapeHtml, headerSafe, isAllowedOrigin, clientAddress, createRateLimiter, recipientFor, submissionEmail, subscriptionEmail, LIMITS } = core;
+const { checkSubmission, checkSubscription, escapeHtml, headerSafe, isAllowedOrigin, clientAddress, createRateLimiter, recipientFor, submissionEmail, subscriptionEmail, LIMITS, PRIORITY_HEADERS } = core;
 
 const valid = () => ({ pageName: "Booking", formType: "DJ Booking Request", userName: "Ana", userEmail: "ana@example.com" });
 const headers = (h) => ({ get: (k) => h[k.toLowerCase()] ?? null });
@@ -185,7 +185,12 @@ test("the subject never carries a line break or control character", () => {
   assert.equal(headerSafe("a\r\n\r\nb"), "a b");
   assert.equal(headerSafe("x".repeat(500)).length, 200);
   const r = checkSubmission(valid());
-  assert.equal(submissionEmail(r.value, "now").subject, "New DJ Booking Request from Booking");
+  assert.equal(submissionEmail(r.value, "now").subject, "New Booking Request \u2013 Not provided from Ana");
+  const evil = checkSubmission({ ...valid(), serviceType: "wedding" });
+  evil.value.userName = "Ana\r\nBcc: x@evil.example";
+  assert.doesNotMatch(submissionEmail(evil.value, "now").subject, /[\r\n]/);
+  const contact = checkSubmission({ pageName: "Houcine.world", formType: "Contact", userName: "Ana", userEmail: "ana@example.com" });
+  assert.equal(submissionEmail(contact.value, "now").subject, "New Contact from Houcine.world");
   assert.equal(subscriptionEmail({ email: "a@b.co", source: "La Rosa View" }, "now").subject, "New subscriber from La Rosa View");
 });
 
@@ -253,4 +258,41 @@ test("a Houcine.tech budget must match the service's billing period and a known 
   assert.notEqual(core.checkTechBudget(techQuote("Unknown service", "699-1500"), PRICES), null);
   assert.notEqual(core.checkTechBudget(techQuote("Landing Page Development", "5k-10k"), PRICES), null);
   assert.equal(core.checkTechBudget(techQuote("Landing Page Development", undefined), PRICES), null);
+});
+
+test("the booking email: its subject, every field in the form's order, and high priority", () => {
+  const r = checkSubmission({ pageName: "Booking", formType: "DJ Booking Request", userName: "Ana Ben", userEmail: "ana@example.com", userPhone: "+216 20 000 000", serviceType: "wedding", message: "Evening set\n200 guests", additionalData: { eventDate: "2026-12-31", eventLocation: "Tunis, Dar El Marsa" } });
+  const mail = submissionEmail(r.value, "now");
+  assert.equal(mail.subject, "New Booking Request \u2013 Wedding from Ana Ben");
+  const order = ["Full Name", "Email", "Phone Number", "Event Type", "Event Date", "Location", "Additional Details"];
+  const at = order.map((l) => mail.html.indexOf(l));
+  assert.ok(at.every((i) => i >= 0), "every label is in the email");
+  assert.deepEqual([...at].sort((a, b) => a - b), at, "in the form's order");
+  for (const v of ["Ana Ben", "ana@example.com", "+216 20 000 000", "Wedding", "2026-12-31", "Tunis, Dar El Marsa", "200 guests"]) {
+    assert.ok(mail.html.includes(v), v);
+    assert.ok(mail.text.includes(v), `text: ${v}`);
+  }
+  assert.deepEqual(mail.headers, { Importance: "high", "X-Priority": "1", "X-MSMail-Priority": "High" });
+  assert.deepEqual(PRIORITY_HEADERS, mail.headers);
+  // Optional fields left empty say so, and an unknown event type is shown as sent.
+  const bare = submissionEmail(checkSubmission({ ...valid(), serviceType: "rooftop" }).value, "now");
+  assert.equal(bare.subject, "New Booking Request \u2013 rooftop from Ana");
+  assert.equal((bare.html.match(/Not provided/g) ?? []).length, 4);
+  // Other forms keep their email, without the priority headers.
+  const contact = submissionEmail(checkSubmission({ pageName: "Houcine.world", formType: "Contact", userName: "Ana", userEmail: "ana@example.com" }).value, "now");
+  assert.equal(contact.headers, undefined);
+});
+
+test("the booking email escapes the details and the event type", () => {
+  const r = checkSubmission({ ...valid(), serviceType: "<b>x</b>", message: "<script>x()</script>" });
+  const mail = submissionEmail(r.value, "now");
+  assert.ok(!mail.html.includes("<script"));
+  assert.ok(!mail.html.includes("<b>x"));
+});
+
+test("the other forms' email escapes the message too", () => {
+  const r = checkSubmission({ pageName: "Houcine.world", formType: "Contact", userName: "Ana", userEmail: "ana@example.com", message: "<a href=\"https://evil.example\">x</a>" });
+  const { html } = submissionEmail(r.value, "now");
+  assert.ok(!html.includes("<a href"));
+  assert.ok(html.includes("&lt;a href=&quot;"));
 });

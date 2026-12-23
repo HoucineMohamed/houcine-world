@@ -45,7 +45,10 @@ const secrets = () => ({
   toLaRosaView: Deno.env.get("NOTIFY_TO_LAROSAVIEW") ?? undefined,
 });
 
-const sendMail = async (to: string | null, mail: { subject: string; html: string }): Promise<boolean> => {
+type Mail = { subject: string; html: string; text?: string; headers?: Record<string, string> };
+
+// replyTo is the visitor's address, already checked by core.ts (one address, nothing that can add another).
+const sendMail = async (to: string | null, mail: Mail, replyTo?: string): Promise<boolean> => {
   const { from } = secrets();
   const key = Deno.env.get("RESEND_API_KEY");
   if (!from || !to || !key) {
@@ -55,7 +58,15 @@ const sendMail = async (to: string | null, mail: { subject: string; html: string
     return false;
   }
   try {
-    const { error } = await new Resend(key).emails.send({ from, to: [to], subject: mail.subject, html: mail.html });
+    const { error } = await new Resend(key).emails.send({
+      from,
+      to: [to],
+      subject: mail.subject,
+      html: mail.html,
+      ...(mail.text ? { text: mail.text } : {}),
+      ...(mail.headers ? { headers: mail.headers } : {}),
+      ...(replyTo ? { reply_to: replyTo } : {}),
+    });
     if (error) console.error("send-notification: email refused by the mail service:", error.name ?? "unknown", "(the row is saved)");
     return !error;
   } catch (e) {
@@ -133,7 +144,7 @@ const handler = async (req: Request): Promise<Response> => {
         console.error("send-notification: saving the submission failed:", dbError.code ?? "unknown");
         return json(500, { error: "Failed to save submission" }, origin);
       }
-      const sent = await sendMail(recipientFor(s.pageName, secrets()), submissionEmail(s, receivedAt()));
+      const sent = await sendMail(recipientFor(s.pageName, secrets()), submissionEmail(s, receivedAt()), s.userEmail);
       return json(200, { success: true, message: sent ? "Submission received and notification sent" : "Submission received" }, origin);
     }
 
