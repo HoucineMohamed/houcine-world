@@ -28,6 +28,14 @@ test("what is submitted is unchanged", () => {
   const call = src.slice(src.indexOf("submitForm({"), src.indexOf("});", src.indexOf("submitForm({")) + 3);
   assert.equal(
     call.replace(/\s+/g, " "),
-    'submitForm({ pageName: "Booking", formType: "DJ Booking Request", userName: formData.name, userEmail: formData.email, userPhone: formData.phone || undefined, serviceType: formData.eventType, message: formData.message || undefined, additionalData: { eventDate: formData.date, eventLocation: formData.location, }, });',
+    'submitForm({ pageName: "Booking", formType: "DJ Booking Request", userName: formData.name, userEmail: formData.email, userPhone: formData.phone || undefined, serviceType: formData.eventType, message: formData.message || undefined, additionalData: { eventDate: formData.date, eventLocation: formData.location, }, }, { quiet: true });',
   );
+});
+
+test("after a successful send the page shows its own confirmation, focused, and stays on /booking", () => {
+  assert.match(src, /if \(success\) \{\s*setSent\(true\);/);
+  assert.ok(src.includes("Thank you! We'll review and respond within 24h"));
+  assert.match(src, /role="status"/);
+  assert.match(src, /confirmationRef\.current\?\.focus\(\)/);
+  assert.doesNotMatch(src, /navigate\(|window\.location/, "no redirect");
 });

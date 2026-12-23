@@ -21,7 +21,8 @@ interface SubscriptionData {
 export const useFormSubmission = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const submitForm = async (data: SubmissionData): Promise<boolean> => {
+  // options.quiet: no success toast, for a page that shows its own confirmation (the booking form).
+  const submitForm = async (data: SubmissionData, options?: { quiet?: boolean }): Promise<boolean> => {
     setIsSubmitting(true);
     try {
       const { data: response, error } = await supabase.functions.invoke("send-notification/submit", {
@@ -34,7 +35,7 @@ export const useFormSubmission = () => {
         return false;
       }
 
-      toast.success("Your request has been sent successfully! We'll get back to you soon.");
+      if (!options?.quiet) toast.success("Your request has been sent successfully! We'll get back to you soon.");
       return true;
     } catch (error) {
       console.error("Submission error:", error);

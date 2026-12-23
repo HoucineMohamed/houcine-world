@@ -71,7 +71,28 @@ value): Supabase → **Edge Functions** → `send-notification` → **Logs**.
    `https://houcine.world/contact`, send a short test message with your own email address.
 4. **What arrives:** one email at the `NOTIFY_TO` inbox, **from** the `NOTIFY_FROM` sender, with the subject
    "New Contact from Houcine.world", showing your name, email and message as plain text. A booking from
-   `/booking` arrives at `NOTIFY_TO_LAROSAVIEW` with "New DJ Booking Request from Booking".
+   `/booking` arrives at `NOTIFY_TO_LAROSAVIEW` with the subject "New Booking Request – Wedding from Ana"
+   (the event type and the visitor's name), every field in the form's order (an empty one says "Not
+   provided"), marked high priority, and with **Reply** going straight to the visitor. The page itself shows
+   "Thank you! We'll review and respond within 24h" and stays on `/booking`.
+
+### d2) Booking emails: inbox, "Important" and not spam
+
+1. **Recipient:** set the secret `NOTIFY_TO_LAROSAVIEW` to `larosaview@houcine.world` (step b). That address
+   must really receive mail: in your domain's email settings, forward it to the Gmail inbox you read
+   (the La Rosa View account), then send it a test email from another account.
+2. **Sender (SPF and DKIM):** in **resend.com** → **Domains**, the domain of `NOTIFY_FROM` (houcine.world)
+   must show **Verified**. If not, click it, copy each DNS record it lists (they give SPF and DKIM) into
+   your domain's DNS settings, wait, then click **Verify**. Also add a DMARC record if Resend suggests one.
+   Never send from a gmail.com address: it fails these checks and lands in spam.
+3. **"Important" in Gmail:** the email carries the high-priority headers (`Importance: high`,
+   `X-Priority: 1`, `X-MSMail-Priority: High`), which Outlook and Apple Mail show. **Gmail does not use them
+   for its "Important" marker**, so add a filter, once, in the Gmail inbox that receives the bookings:
+   Gmail → search bar → **Show search options** → **Subject:** `New Booking Request` → **Create filter** →
+   tick **Always mark it as important**, **Never send it to Spam** and, if you like, **Star it** →
+   **Create filter**.
+4. **Put the function live:** `send-notification` is deployed by hand (step d, point 2). Until it is
+   redeployed, bookings still arrive with the old subject and without the priority headers.
 
 ### e) The Houcine.Trades hand-off
 

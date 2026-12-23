@@ -235,7 +235,68 @@ export const recipientFor = (page: string, secrets: { toDefault?: string; toLaRo
 
 const row = (label: string, value: string) => `<p style="margin: 8px 0;"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`;
 
-export const submissionEmail = (s: Submission, receivedAt: string) => ({
+/** The booking form's event types (src/pages/BookingForm.tsx): the value it sends, and the words the email shows. */
+export const EVENT_TYPE_LABELS: Record<string, string> = {
+  "private-party": "Private Party",
+  wedding: "Wedding",
+  corporate: "Corporate Event",
+  festival: "Festival",
+  club: "Club Night",
+  other: "Other",
+};
+
+/**
+ * Marks a booking email as high priority. Outlook and Apple Mail show these; Gmail decides "Important" itself
+ * and mostly ignores them, so the inbox also needs a Gmail filter (docs/owner-review-guide.md, topic 1).
+ */
+export const PRIORITY_HEADERS: Readonly<Record<string, string>> = Object.freeze({
+  Importance: "high",
+  "X-Priority": "1",
+  "X-MSMail-Priority": "High",
+});
+
+const eventTypeLabel = (v: string | undefined) => (v === undefined ? "Not provided" : EVENT_TYPE_LABELS[v] ?? v);
+
+/** The booking form's email: its own subject, every field in the form's order, high priority, and a plain-text copy. */
+const bookingEmail = (s: Submission, receivedAt: string) => {
+  const fields: [string, string][] = [
+    ["Full Name", s.userName],
+    ["Email", s.userEmail],
+    ["Phone Number", s.userPhone ?? "Not provided"],
+    ["Event Type", eventTypeLabel(s.serviceType)],
+    ["Event Date", s.additionalData?.eventDate ?? "Not provided"],
+    ["Location", s.additionalData?.eventLocation ?? "Not provided"],
+  ];
+  const details = s.message ?? "Not provided";
+  return {
+    subject: headerSafe(`New Booking Request \u2013 ${eventTypeLabel(s.serviceType)} from ${s.userName}`),
+    html: [
+      `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">`,
+      `<h1 style="font-size: 20px;">New Booking Request</h1>`,
+      `<p>from the booking form (houcine.world/booking)</p>`,
+      ...fields.map(([label, value]) => row(label, value)),
+      `<h2 style="font-size: 16px;">Additional Details</h2><p style="white-space: pre-wrap;">${escapeHtml(details)}</p>`,
+      `<p style="font-size: 12px; color: #6b7280;">Received on ${escapeHtml(receivedAt)}. Reply to this email to answer ${escapeHtml(s.userName)} directly.</p>`,
+      `</div>`,
+    ].join("\n"),
+    text: [
+      "New Booking Request",
+      "",
+      ...fields.map(([label, value]) => `${label}: ${value}`),
+      "",
+      "Additional Details:",
+      details,
+      "",
+      `Received on ${receivedAt}.`,
+    ].join("\n"),
+    headers: { ...PRIORITY_HEADERS },
+  };
+};
+
+export const submissionEmail = (s: Submission, receivedAt: string): { subject: string; html: string; text?: string; headers?: Record<string, string> } =>
+  s.formType === "DJ Booking Request" ? bookingEmail(s, receivedAt) : otherEmail(s, receivedAt);
+
+const otherEmail = (s: Submission, receivedAt: string) => ({
   subject: headerSafe(`New ${s.formType} from ${s.pageName}`),
   html: [
     `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">`,
