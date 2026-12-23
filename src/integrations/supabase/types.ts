@@ -23,6 +23,7 @@ export type Database = {
           occurred_at: string
           properties: Json | null
         }
+        ComputedFields: never
         Insert: {
           brand_id: string
           created_at?: string
@@ -60,6 +61,7 @@ export type Database = {
           id: string
           metadata: Json | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -109,6 +111,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand_id: string
           client_email?: string | null
@@ -151,6 +154,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           brand_id: string
           created_at?: string
@@ -204,6 +208,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -243,6 +248,7 @@ export type Database = {
           refresh_token: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           connected_account_id: string
@@ -286,6 +292,7 @@ export type Database = {
           token_expires_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_external_id?: string | null
           account_name?: string | null
@@ -346,6 +353,7 @@ export type Database = {
           page_path: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_type?: string
@@ -377,6 +385,7 @@ export type Database = {
           id: string
           sender_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           brand_id: string
@@ -420,6 +429,7 @@ export type Database = {
           read_at: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           brand_id: string
@@ -460,6 +470,7 @@ export type Database = {
           used_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           brand_id: string
           created_at?: string
@@ -509,6 +520,7 @@ export type Database = {
           referrer: string | null
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_type?: string
@@ -538,6 +550,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           client_secret: string
@@ -569,21 +582,22 @@ export type Database = {
           brand_id: string
           fetched_at: string
           id: string
-          metrics: Json
+          metrics: NonNullable<Json>
           platform: string
         }
+        ComputedFields: never
         Insert: {
           brand_id: string
           fetched_at?: string
           id?: string
-          metrics: Json
+          metrics: NonNullable<Json>
           platform: string
         }
         Update: {
           brand_id?: string
           fetched_at?: string
           id?: string
-          metrics?: Json
+          metrics?: NonNullable<Json>
           platform?: string
         }
         Relationships: [
@@ -606,6 +620,7 @@ export type Database = {
           platform_role: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -635,6 +650,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -667,6 +683,7 @@ export type Database = {
           user_name: string
           user_phone: string | null
         }
+        ComputedFields: never
         Insert: {
           additional_data?: Json | null
           created_at?: string
@@ -702,6 +719,7 @@ export type Database = {
           id: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -723,6 +741,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -767,7 +786,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_super_admin: { Args: never; Returns: boolean }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       manage_brand_membership: {
         Args: {
           p_action: string
