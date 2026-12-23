@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Music, Theater, Video, Users, Mail, ExternalLink, Play, Instagram, Youtube, ChevronDown, Loader2 } from "lucide-react";
 import logoH from "@/assets/logo-h.png";
 import hajriPhoto from "@/assets/hajri-photo.jpeg";
-import houcinePhoto from "@/assets/houcine-director.jpeg.asset.json";
+import houcinePhoto from "@/assets/houcine-director.jpeg";
 import timbreCover from "@/assets/timbre-cover.jpg";
 import theViewCover from "@/assets/the-view-cover.png";
 import n30Cover from "@/assets/n30-cover.png";
@@ -431,7 +431,7 @@ const LaRosaView = () => {
               </div>
               <div className="group relative aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-gradient-to-br from-rose-900/40 to-background border-2 border-rose-500/30 shadow-2xl shadow-rose-600/30 hover:scale-105 hover:shadow-rose-600/50 transition-all duration-500">
                 <img loading="lazy" decoding="async" width={1440} height={1920} 
-                  src={houcinePhoto.url} 
+                  src={houcinePhoto} 
                   alt="Houcine Mohamed" 
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                 />
