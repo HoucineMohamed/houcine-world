@@ -208,12 +208,14 @@ const LaRosaView = () => {
                 Book La Rosa
               </Button>
             </Link>
-            <a href="https://www.youtube.com/@LaRosaView" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
-              <Button variant="outline" className="w-full sm:w-auto text-sm sm:text-base px-6 sm:px-8 py-2.5 sm:py-3 border-rose-500/50 hover:bg-rose-500/10 hover:border-rose-500 transition-all hover:scale-105 hover:shadow-lg hover:shadow-rose-500/20 backdrop-blur-sm group">
+            {/* Direct link (no embed): the showreel is a scheduled video, and the YouTube page
+                switches to playback the moment it goes public, with nothing cached on our side. */}
+            <Button asChild variant="outline" className="w-full sm:w-auto text-sm sm:text-base px-6 sm:px-8 py-2.5 sm:py-3 border-rose-500/50 hover:bg-rose-500/10 hover:border-rose-500 transition-all hover:scale-105 hover:shadow-lg hover:shadow-rose-500/20 backdrop-blur-sm group">
+              <a href="https://youtu.be/N9l1HoZHQ_k" target="_blank" rel="noopener noreferrer">
                 <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-2 group-hover:scale-110 transition-transform" />
                 Watch Showreel
-              </Button>
-            </a>
+              </a>
+            </Button>
           </div>
 
           {/* Scroll Indicator */}
